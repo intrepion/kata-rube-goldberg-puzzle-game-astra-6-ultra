@@ -16,3 +16,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run format:check
+      - name: Install coverage tooling
+        run: npm ci --prefix tools/coverage --ignore-scripts --no-audit --no-fund
+      - name: Measure authored app coverage
+        run: npm run --prefix tools/coverage coverage
