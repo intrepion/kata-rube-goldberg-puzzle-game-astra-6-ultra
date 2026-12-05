@@ -217,5 +217,26 @@ test('Oddly applies, undoes and simulates an example contraption to a saved comp
   assert.ok(app.innerHTML.includes(LEVELS[0].title));
   assert.deepEqual(parts(),design);
   assert.match(app.innerHTML,/Puzzle completed/);
+
+  // A complete campaign persists each success once and its final button returns to the chooser.
+  for(let i=1;i<LEVELS.length;i++){
+   click('levels-button');
+   pick.dataset.level=String(i);
+   pick.handlers.click(); levels.close();
+   assert.ok(app.innerHTML.includes(LEVELS[i].title));
+   click('hint-button');
+   click('solution-button');
+   assert.equal(saved().builds[LEVELS[i].id].length,LEVELS[i].solution.length);
+   click('play-button');
+   for(let j=0;j<550&&!app.innerHTML.includes('MISSION ACCOMPLISHED');j++)frame();
+   assert.match(app.innerHTML,/MISSION ACCOMPLISHED/,LEVELS[i].title);
+  }
+  const all=LEVELS.map(level=>level.id);
+  assert.deepEqual(saved().completed,all);
+  assert.match(app.innerHTML,/All puzzles/);
+  click('next-level');
+  assert.equal(levels.open,true);
+  assert.ok(app.innerHTML.includes(all.length+' of '+all.length+' puzzles completed'));
+
  }finally{for(const [k,d] of Object.entries(old))if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k];}
 });
