@@ -26,6 +26,14 @@ test('Oddly applies, undoes and simulates an example contraption to a saved comp
   requestAnimationFrame(f){frames.push(f);return 1;},
   localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},
  };
+ const savedRamp={id:'restored-ramp',type:'ramp',x:130,y:160,angle:20};
+ data.set('oddly-workshop-v1',JSON.stringify({completed:[999,'1'],sound:false,builds:{
+   [LEVELS[0].id]:[savedRamp,null,{...savedRamp,id:4},{...savedRamp,id:'bad selector'},
+     {...savedRamp,x:180},{...savedRamp,id:'fixed',fixed:true},
+     {...savedRamp,id:'unknown',type:'unknown'},{...savedRamp,id:'nan',angle:null},
+     {...savedRamp,id:'left',x:-1},{...savedRamp,id:'right',x:1001},
+     {...savedRamp,id:'above',y:-1},{...savedRamp,id:'below',y:601}],
+ }}));
  const old=Object.fromEntries(Object.keys(fake).map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
  for(const [k,v] of Object.entries(fake))Object.defineProperty(globalThis,k,{configurable:true,value:v});
  const click=id=>{assert.ok(get('#app').innerHTML.includes('id="'+id+'"'));get(id).handlers.click();};
@@ -40,6 +48,23 @@ test('Oddly applies, undoes and simulates an example contraption to a saved comp
    events.keydown({key,target:{tagName:'DIV',closest:()=>null},preventDefault(){prevented=true;},...extra});
    return prevented;
   };
+  assert.match(app.innerHTML,/data-part-id="restored-ramp"/);
+  const focused={tagName:'g',closest:()=>({dataset:{partId:'restored-ramp'}})};
+  assert.ok(key('ArrowLeft',{target:focused}));
+  assert.deepEqual(parts(),[{...savedRamp,x:120}]);
+  assert.deepEqual(saved().completed,[]);
+  assert.equal(key('Backspace',{target:{tagName:'INPUT'}}),false);
+  assert.deepEqual(parts(),[{...savedRamp,x:120}]);
+  key('Escape'); assert.equal(key('Backspace'),false);
+  click('clear-button');
+  const bench={id:'workbench',tagName:'DIV',closest:()=>null};
+  ramp.handlers.click({detail:1});
+  assert.equal(key('Enter',{target:{tagName:'DIV',id:'elsewhere',closest:()=>null}}),false);
+  assert.deepEqual(parts(),[]);
+  assert.ok(key('Enter',{target:bench}));
+  assert.deepEqual([parts()[0].x,parts()[0].y],[500,300]);
+  assert.ok(key('Backspace',{target:{tagName:'g',closest:()=>({dataset:{partId:parts()[0].id}})}}));
+  assert.deepEqual(parts(),[]);
   click('help-button'); assert.equal(help.open,true);
   assert.equal(key(' '),false);
   help.handlers.click({target:{},clientX:0,clientY:0}); assert.equal(help.open,true);
