@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 const tool = path.dirname(fileURLToPath(import.meta.url));
 const cwd = path.resolve(tool, '../..');
@@ -15,6 +15,6 @@ function run(args, extra = {}) {
   if (r.error) throw r.error;
   if (r.status !== 0) throw Error('Coverage command failed: ' + (r.status ?? r.signal));
 }
-run(['--import', path.join(tool, 'css.private.mjs'), '--import', path.join(tool, 'loader.mjs'), '--test', 'tests/engine.test.ts', 'tools/coverage/entry.test.mjs'], {KATA_COVERAGE_RUN:raw});
+run(['--import', pathToFileURL(path.join(tool, 'css.private.mjs')).href, '--import', pathToFileURL(path.join(tool, 'loader.mjs')).href, '--test', 'tests/engine.test.ts', 'tools/coverage/entry.test.mjs'], {KATA_COVERAGE_RUN:raw});
 run([path.join(tool,'report.mjs'),raw,path.join(temp,'coverage.json')]);
 console.log('Coverage data: ' + path.join(temp,'coverage.json'));
