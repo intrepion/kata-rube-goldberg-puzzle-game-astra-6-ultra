@@ -15,6 +15,6 @@ function run(args, extra = {}) {
   if (r.error) throw r.error;
   if (r.status !== 0) throw Error('Coverage command failed: ' + (r.status ?? r.signal));
 }
-run(['--import', pathToFileURL(path.join(tool, 'css.private.mjs')).href, '--import', pathToFileURL(path.join(tool, 'loader.mjs')).href, '--test', 'tests/engine.test.ts', 'tools/coverage/entry.test.mjs'], {KATA_COVERAGE_RUN:raw});
+run(['--import', pathToFileURL(path.join(tool, 'css.private.mjs')).href, '--import', pathToFileURL(path.join(tool, 'loader.mjs')).href, '--test', 'tests/engine.test.ts', 'tools/coverage/entry.test.mjs', 'tools/coverage/art.test.mjs', 'tools/coverage/storage.test.mjs'], {KATA_COVERAGE_RUN:raw});
 run([path.join(tool,'report.mjs'),raw,path.join(temp,'coverage.json')]);
 console.log('Coverage data: ' + path.join(temp,'coverage.json'));
