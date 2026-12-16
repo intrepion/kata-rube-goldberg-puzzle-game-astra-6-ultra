@@ -182,3 +182,41 @@ test('invalid frame times and updates after completion leave the run unchanged',
   stepSimulation(simulation, 1);
   assert.deepEqual(simulation, completed);
 });
+
+test('zero-length platform entries do not interfere with exact-center floor contact', () => {
+  const dt = 1 / 240;
+  const spawn = { x: 500, y: 300 };
+  const y = spawn.y + 620 * dt ** 2;
+  const simulation = createSimulation(
+    {
+      ...LEVELS[0],
+      spawn,
+      goal: { x: 900, y: 510 },
+      parts: [],
+      platforms: [
+        { x1: 500, x2: 500, y1: y, y2: y },
+        { x1: 400, x2: 600, y1: y, y2: y },
+      ],
+    },
+    [],
+  );
+  stepSimulation(simulation, dt);
+  assert.equal(simulation.ball.x, 500);
+  assert.ok(Math.abs(simulation.ball.y - (y - 16)) < 1e-8);
+  assert.ok(Math.abs(simulation.ball.vy) < 1e-8);
+});
+
+test('a direct center hit uses the same upward bumper normal every time', () => {
+  const dt = 1 / 240;
+  const spawn = { x: 500, y: 300 };
+  const bumper: Part = { id: 'center', type: 'bumper', x: 500, y: 300 + 620 * dt ** 2, angle: 0 };
+  const simulation = createSimulation(
+    { ...LEVELS[0], spawn, goal: { x: 900, y: 510 }, platforms: [], parts: [] },
+    [bumper],
+  );
+  stepSimulation(simulation, dt);
+  assert.equal(simulation.ball.x, bumper.x);
+  assert.equal(simulation.ball.y, bumper.y - 37);
+  assert.ok(simulation.ball.vy < 0);
+  assert.deepEqual(simulation.activated, [bumper.id]);
+});
